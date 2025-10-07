@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FilmStory — Frontend Demo</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 24px; }
+    h1 { margin-bottom: 8px; }
+    #status { color: #666; margin-bottom: 12px; }
+    .film { display:flex; gap:12px; margin:12px 0; align-items:center; }
+    .poster { width:80px; height:120px; object-fit:cover; border-radius:4px; background:#eee; }
+    .meta { display:flex; flex-direction:column; }
+    .title { font-weight:600; }
+    .small { color:#666; font-size:0.9rem; }
+    #films { padding:0; list-style:none; }
+    .error { color: darkred; }
+  </style>
+</head>
+<body>
+  <h1>FilmStory — Demo</h1>
+  <div id="status">Loading films...</div>
+  <ul id="films"></ul>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script>
+      const API_BASE = 'http://127.0.0.1:8000';
+
+    $(function () {
+      const status = $('#status');
+      const list = $('#films');
+
+      $.ajax({
+        url: API_BASE + '/api/films/',
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          status.text('Films loaded: ' + (Array.isArray(data) ? data.length : (data.results ? data.results.length : 0)));
+          const items = data.results || data; 
+          if (!items || items.length === 0) {
+            list.append('<li>No films found.</li>');
+            return;
+          }
+          items.forEach(f => {
+            const poster = f.poster_url || '';
+            const posterEl = poster
+              ? `<img class="poster" src="${poster}" alt="${escapeHtml(f.title)} poster" loading="lazy">`
+              : `<div class="poster"></div>`;
+            const html = `
+              <li class="film">
+                ${posterEl}
+                <div class="meta">
+                  <div class="title">${escapeHtml(f.title)}</div>
+                  <div class="small">${escapeHtml(f.release_date || '')} &nbsp; • &nbsp; Rating: ${escapeHtml(String(f.rating || '—'))}</div>
+                </div>
+              </li>
+            `;
+            list.append(html);
+          });
+        },
+        error: function (xhr, statusText, err) {
+          console.error('API error', xhr, statusText, err);
+          if (xhr.status === 0) {
+            $('#status').html('<span class="error">Cannot reach API — check backend server and CORS.</span>');
+          } else {
+            $('#status').html('<span class="error">API error: ' + xhr.status + ' ' + xhr.statusText + '</span>');
+          }
+        }
+      });
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, function (m) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+        });
+      }
+    });
+  </script>
+</body>
+</html>

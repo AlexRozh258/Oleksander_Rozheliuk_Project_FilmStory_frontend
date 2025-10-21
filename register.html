@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Реєстрація — FilmStory</title>
+</head>
+<body>
+  <h1>Реєстрація</h1>
+
+  <form id="register-form">
+    <label>Ім'я користувача:</label><br>
+    <input type="text" id="username" required maxlength="30"><br><br>
+
+    <label>Електронна пошта:</label><br>
+    <input type="email" id="email" required><br><br>
+
+    <label>Пароль:</label><br>
+    <input type="password" id="password" required minlength="6"><br><br>
+
+    <label>Підтвердіть пароль:</label><br>
+    <input type="password" id="password2" required><br><br>
+
+    <button type="submit">Зареєструватися</button>
+  </form>
+
+  <p id="message"></p>
+  <p>Вже маєте акаунт? <a href="login.html">Увійти</a></p>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/api/auth/register/";
+
+    $("#register-form").on("submit", function(e) {
+      e.preventDefault();
+
+      const password = $("#password").val();
+      const password2 = $("#password2").val();
+
+      if (password !== password2) {
+        $("#message").text("Паролі не співпадають!");
+        return;
+      }
+
+      $.ajax({
+        url: API_URL,
+        method: "POST",
+        contentType: "application/json",
+        data: JSON.stringify({
+          username: $("#username").val(),
+          email: $("#email").val(),
+          password: password
+        }),
+        success: function() {
+          $("#message").text("Реєстрація успішна! Тепер увійдіть.");
+          setTimeout(() => window.location.href = "login.html", 1500);
+        },
+        error: function() {
+          $("#message").text("Помилка під час реєстрації!");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

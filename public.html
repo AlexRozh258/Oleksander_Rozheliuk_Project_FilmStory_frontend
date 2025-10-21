@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <p>
+  <a href="login.html">Увійти</a> |
+  <a href="register.html">Реєстрація</a> |
+  <a href="private.html">Особистий кабінет</a>
+</p>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    #status {
+      margin: 10px 0;
+      color: #555;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .film {
+      background: #f5f5f5;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 6px;
+    }
+    .error { color: darkred; }
+    .success { color: green; }
+  </style>
+</head>
+<body>
+  <div id="status">Натисніть кнопку, щоб завантажити фільми з бекенду.</div>
+  <button id="load-btn">Отримати список фільмів</button>
+  <div id="films"></div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script>
+    const API_URL = "http://127.0.0.1:8000/api/films/";
+
+    $("#load-btn").on("click", function() {
+      $("#status").text("Завантаження...").removeClass("error success");
+      $("#films").empty();
+
+      $.ajax({
+        url: API_URL,
+        method: "GET",
+        dataType: "json",
+        success: function(data) {
+          $("#status").text("Дані успішно отримано!").addClass("success");
+          if (!data || data.length === 0) {
+            $("#films").append("<p>Фільмів не знайдено.</p>");
+          } else {
+            data.forEach(film => {
+              $("#films").append(`
+                <div class="film">
+                  <strong>${film.title}</strong><br>
+                  Рейтинг: ${film.rating ?? "—"}<br>
+                  Дата виходу: ${film.release_date ?? "Невідомо"}
+                </div>
+              `);
+            });
+          }
+        },
+        error: function(xhr) {
+          $("#status").text("Помилка при отриманні даних!").addClass("error");
+          console.error("CORS / API error:", xhr);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

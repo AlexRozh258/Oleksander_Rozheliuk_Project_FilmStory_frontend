@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>Особистий кабінет</title>
+</head>
+<body>
+  <h1>Приватна сторінка</h1>
+  <p id="user-info"></p>
+  <button id="logout">Вийти</button>
+
+  <script>
+    const token = localStorage.getItem("access");
+
+    if (!token) {
+      window.location.href = "login.html";
+    }
+
+    $("#user-info").text("Ви увійшли як користувач.");
+
+    $("#logout").on("click", function() {
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
